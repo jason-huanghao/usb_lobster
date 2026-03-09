@@ -1,0 +1,106 @@
+#!/bin/bash
+
+# Lobster Launcher macOS App
+# This is the main executable for the macOS application bundle
+
+APP_NAME="启动龙虾"
+APP_DIR="$(dirname "$0")"
+CONTENTS_DIR="$APP_DIR/Contents"
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
+MACOS_DIR="$CONTENTS_DIR/MacOS"
+
+# Change to the MacOS directory
+cd "$MACOS_DIR"
+
+# Set up environment variables
+export NODE_ENV=production
+export PATH="$MACOS_DIR/node_modules/.bin:$PATH"
+
+# Check if we have the necessary dependencies
+if [ ! -f "node_modules/.bin/vite" ]; then
+    echo "Installing dependencies..."
+    npm install --silent
+fi
+
+# Detect system information and deployment mode
+echo "Detecting system configuration..."
+SYSTEM_INFO=$(node -e "
+const { detectSystem } = require('./system-detection');
+detectSystem().then(result => {
+    if (result.success) {
+        console.log(JSON.stringify(result.data));
+    } else {
+        console.log(JSON.stringify({ error: result.error }));
+    }
+}).catch(console.error);
+")
+
+if echo "$SYSTEM_INFO" | grep -q "error"; then
+    echo "Error detecting system: $SYSTEM_INFO"
+    exit 1
+fi
+
+# Parse deployment mode
+DEPLOYMENT_MODE=$(echo "$SYSTEM_INFO" | jq -r '.deploymentMode // "cloud"')
+echo "Deployment mode: $DEPLOYMENT_MODE"
+
+# Check USB status
+echo "Checking USB devices..."
+USB_STATUS=$(node -e "
+const usb = require('./usb-manager');
+usb.startMonitoring();
+setTimeout(() => {
+    const devices = usb.getConnectedDevices();
+    const launcherDevice = usb.getBestLauncherDevice();
+    console.log(JSON.stringify({
+        hasLauncher: !!launcherDevice,
+        devicePath: launcherDevice?.fsPath || null,
+        deviceSpace: launcherDevice?.freeSpace || 'Unknown'
+    }));
+}, 1000);
+")
+
+# Launch the application based on deployment mode
+case "$DEPLOYMENT_MODE" in
+    "local")
+        echo "Starting in local mode..."
+        if echo "$USB_STATUS" | grep -q "hasLauncher.*true"; then
+            echo "USB launcher device found, starting local execution..."
+            # Open browser to localhost if running
+            open -a "Google Chrome" "http://localhost:3000" || open -a "Safari" "http://localhost:3000"
+        else
+            echo "No USB launcher device found, starting cloud mode as fallback..."
+            start_cloud_mode
+        fi
+        ;;
+    "hybrid")
+        echo "Starting in hybrid mode..."
+        if echo "$USB_STATUS" | grep -q "hasLauncher.*true"; then
+            echo "USB launcher device available, enabling local fallback..."
+            # Start with cloud but enable local fallback
+            start_cloud_mode
+        else
+            echo "No USB launcher device, cloud-only mode..."
+            start_cloud_mode
+        fi
+        ;;
+    "cloud")
+        echo "Starting in cloud mode..."
+        start_cloud_mode
+        ;;
+    *)
+        echo "Unknown deployment mode, defaulting to cloud..."
+        start_cloud_mode
+        ;;
+esac
+
+start_cloud_mode() {
+    echo "Starting cloud mode..."
+    # In cloud mode, we might need to open a browser to a remote URL
+    # For now, open the local server as cloud mode can be served locally too
+    open -a "Google Chrome" "http://localhost:3000" || open -a "Safari" "http://localhost:3000"
+}
+
+# Keep the app running (for background mode)
+echo "Lobster launcher is running in background..."
+sleep infinity

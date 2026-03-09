@@ -1,0 +1,47 @@
+{
+  "name": "lobster-launcher",
+  "version": "1.0.0",
+  "description": "Platform-native thin launcher with RAM-based deployment modes",
+  "deploymentMode": "local",
+  "preferences": {
+    "forceMode": null,
+    "offlineRequired": false,
+    "maxPerformance": true,
+    "minimalStorage": false
+  },
+  "migration": {
+    "autoSync": true,
+    "lastSync": null,
+    "syncInterval": 300000,
+    "backupBeforeSync": true
+  },
+  "network": {
+    "localMode": "zero-network",
+    "cloudFallback": true,
+    "requiredUrls": [],
+    "fallbackUrls": []
+  },
+  "ui": {
+    "theme": "light",
+    "language": "en",
+    "autoUpdate": true
+  },
+  "paths": {
+    "config": "./config",
+    "data": "./data",
+    "cache": "./cache",
+    "logs": "./logs",
+    "temp": "./temp"
+  },
+  "features": {
+    "autoDetectMode": true,
+    "usbMonitoring": true,
+    "backgroundSync": true,
+    "performanceMonitoring": true
+  },
+  "debug": {
+    "enabled": false,
+    "logLevel": "info",
+    "maxLogFiles": 10
+  }
+}

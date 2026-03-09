@@ -1,0 +1,32 @@
+/* Additional app-specific styles */
+.lobster-gradient {
+  background: linear-gradient(135deg, #FF6B35 0%, #F7C59F 100%);
+}
+
+.mode-card {
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.mode-card.selected {
+  border-color: #FF6B35;
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(247, 197, 159, 0.1));
+}
+
+.status-indicator {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

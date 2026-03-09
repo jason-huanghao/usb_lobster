@@ -1,0 +1,13 @@
+.mode-card {
+  transition: all 0.3s ease;
+}
+
+.mode-card:hover:not(.cursor-not-allowed) {
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mode-card.selected {
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(247, 197, 159, 0.1));
+  border-left: 4px solid #FF6B35;
+}
